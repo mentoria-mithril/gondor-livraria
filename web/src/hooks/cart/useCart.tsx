@@ -57,28 +57,23 @@ export function CartProvider({ children }: { children: React.ReactNode }){
         })
     }
 
-    async function increaseQuantity(bookId: number){
+    async function changeQuantity(adjustment: 1 | -1, bookId: number) {
         const item = items.find((i) => i.bookId === bookId)
         if (!item) return
 
+        const newQuantity = item.quantity + adjustment
         await runCartAction(async () => {
-            upsert(await updateCartItemQuantity(item.id, item.quantity + 1))
-        })
-    }
-
-    async function decreaseQuantity(bookId: number){
-        const item = items.find((i) => i.bookId === bookId)
-        if (!item) return
-
-        await runCartAction(async () => {
-            if (item.quantity > 1) {
-                upsert(await updateCartItemQuantity(item.id, item.quantity - 1))
+            if (newQuantity > 0) {
+                upsert(await updateCartItemQuantity(item.id, newQuantity))
                 return
             }
             await removeCartItem(item.id)
             setItems((current) => current.filter((i) => i.id !== item.id))
         })
     }
+
+    const increaseQuantity = (bookId: number) => changeQuantity(1, bookId)
+    const decreaseQuantity = (bookId: number) => changeQuantity(-1, bookId)
 
     return (
         <CartContext value={{ items, total, addToCart, decreaseQuantity, increaseQuantity }}>
