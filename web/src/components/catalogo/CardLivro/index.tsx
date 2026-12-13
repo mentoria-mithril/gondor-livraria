@@ -1,6 +1,7 @@
 import type { LivroConsultaDTO } from '@/types/livro.type'
 import { Card } from '@/components/ui/card';
 import Link from "next/link";
+import { formatCurrency } from '@/lib/format';
 
 export default function CardLivro({ id, titulo, autor, categoria, preco, estoque }: Readonly<LivroConsultaDTO>) {
     return (
@@ -8,7 +9,7 @@ export default function CardLivro({ id, titulo, autor, categoria, preco, estoque
             <h2 className="text-lg font-semibold">{titulo}</h2>
             <p className="text-sm text-gray-600">Autor: {autor}</p>
             <p className="text-sm text-gray-600">Categoria: {categoria}</p>
-            <p className="text-sm text-gray-600">Preço: R$ {preco}</p>
+            <p className="text-sm text-gray-600">Preço: {formatCurrency(preco)}</p>
             {estoque > 0 ? (
                 <Link href={`/catalogo/${id}`} className="text-sm text-blue-600 hover:underline">Ver detalhes</Link>
             ) : (

@@ -1,23 +1,25 @@
 "use client"
-import {
-  Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel,
-  SidebarGroupContent, SidebarMenu, SidebarRail,
-  SidebarHeader,
-  SidebarTrigger,
-  SidebarSeparator,
-  SidebarFooter,
-} from "@/components/ui/sidebar"
+
+import { CartItemCard } from "@/components/cart/CartItemCard"
 import { Button } from "@/components/ui/button"
-import type { SavedCartItem } from "@/types/cart/cartTypes"
-import { CartItemCard } from "../cart/CartItemCard"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
+import { useCart } from "@/hooks/cart/useCart"
+import { formatCurrency } from "@/lib/format"
 
-type Props = {
-  items: SavedCartItem[]
-  onIncrease: (bookId: number) => void
-  onDecrease: (bookId: number) => void
-}
-
-export function AppSidebar({items, onIncrease, onDecrease}: Props) {
+export function AppSidebar() {
+  const { items, total, decreaseQuantity, increaseQuantity, isUpdatingQuantity } = useCart();
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="flex-row items-center justify-between  group-data-[collapsible=icon]:justify-center ">
@@ -43,8 +45,9 @@ export function AppSidebar({items, onIncrease, onDecrease}: Props) {
                 <CartItemCard
                   key={item.id}
                   item={item}
-                  onIncrease={onIncrease}
-                  onDecrease={onDecrease}
+                  isUpdating={isUpdatingQuantity(item.bookId)}
+                  onIncrease={increaseQuantity}
+                  onDecrease={decreaseQuantity}
                 />
               ))}
             </SidebarMenu>
@@ -52,7 +55,13 @@ export function AppSidebar({items, onIncrease, onDecrease}: Props) {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="group-data-[collapsible=icon]:hidden">
-          <Button variant="outline" className="flex flex-col gap-2 p-2 bg-[#A60321] hover:bg-primary/30 rounded-full">Fechar pedido</Button>
+          {items.length > 0 && (
+            <p className="flex justify-between px-3 text-sm font-semibold">
+              <span>Total</span>
+              <span>{formatCurrency(total)}</span>
+            </p>
+          )}
+          <Button disabled={items.length === 0} variant="outline" className="flex flex-col gap-2 p-2 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/80 hover:text-sidebar-primary-foreground rounded-full">Fechar pedido</Button>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

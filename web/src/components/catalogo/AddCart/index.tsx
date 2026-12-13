@@ -3,20 +3,33 @@
 import {useState} from "react";
 import {Button} from "@/components/ui/button";
 import {ShoppingCart} from "lucide-react";
+import { useCart } from "@/hooks/cart/useCart";
+import { formatCurrency } from "@/lib/format";
 
 interface AdicionarCarrinhoProps {
+    livroId: number;
     preco: number;
     estoque: number;
 }
 
-export default function AdicionarCarrinho({preco, estoque}: Readonly<AdicionarCarrinhoProps>) {
+export default function AdicionarCarrinho({livroId, preco, estoque}: Readonly<AdicionarCarrinhoProps>) {
     const [quantidade, setQuantidade] = useState(1);
-
-    const precoFormatado = preco.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+    const [isAddingToCart, setIsAddingToCart] = useState(false);
+    const { addToCart } = useCart();
+    const precoFormatado = formatCurrency(preco);
     const esgotado = estoque === 0;
 
     const diminuir = () => setQuantidade((atual) => Math.max(atual - 1, 1));
     const aumentar = () => setQuantidade((atual) => Math.min(atual + 1, estoque));
+
+    async function addSelectedQuantityToCart() {
+        setIsAddingToCart(true);
+        try {
+            await addToCart(livroId, quantidade);
+        } finally {
+            setIsAddingToCart(false);
+        }
+    }
 
     return (
         <div className="flex items-center gap-4">
@@ -28,7 +41,7 @@ export default function AdicionarCarrinho({preco, estoque}: Readonly<AdicionarCa
                 <Button onClick={aumentar} disabled={quantidade >= estoque}>+</Button>
             </div>
 
-            <Button className='flex-1' disabled={esgotado}>
+            <Button className='flex-1' disabled={esgotado || isAddingToCart} onClick={addSelectedQuantityToCart}>
                 <ShoppingCart className='h-4 w-4'/>
                 {esgotado ? 'Livro fora de estoque' : 'Adicionar ao Carrinho'}
             </Button>
