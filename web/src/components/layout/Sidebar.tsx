@@ -16,8 +16,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { useCart } from "@/hooks/cart/UseCart"
-
-const currencyFormatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
+import { formatCurrency } from "@/lib/format"
 
 export function AppSidebar() {
   const { items, total, decreaseQuantity, increaseQuantity } = useCart();
@@ -58,7 +57,7 @@ export function AppSidebar() {
           {items.length > 0 && (
             <p className="flex justify-between px-3 text-sm font-semibold">
               <span>Total</span>
-              <span>{currencyFormatter.format(total)}</span>
+              <span>{formatCurrency(total)}</span>
             </p>
           )}
           <Button variant="outline" className="flex flex-col gap-2 p-2 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/80 hover:text-sidebar-primary-foreground rounded-full">Fechar pedido</Button>

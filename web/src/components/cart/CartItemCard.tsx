@@ -3,6 +3,7 @@ import { Item, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions }
 import { SavedCartItem } from "@/types/cart/cartTypes"
 import { Button } from "../ui/button";
 import { Trash2 } from "lucide-react"
+import { formatCurrency } from "@/lib/format"
 type Props = {
     item: SavedCartItem
     onIncrease: (bookId: number) => void
@@ -20,7 +21,7 @@ export function CartItemCard(props: Props) {
                 )}
                 <ItemContent className="group-data-[collapsible=icon]:hidden">
                     <ItemTitle><span className="line-clamp-2">{props.item.title}</span></ItemTitle>
-                    <ItemDescription>R$ {props.item.subtotal.toFixed(2)}</ItemDescription>
+                    <ItemDescription>{formatCurrency(props.item.subtotal)}</ItemDescription>
                     <ItemActions className="group-data-[collapsible=icon]:hidden border border-[#A60321] rounded-full w-fit">
                         <Button className="rounded-full hover:bg-[#A60321]/10" size="icon-xs" variant="ghost" onClick={() => props.onIncrease(props.item.bookId)}>
                             +

@@ -4,6 +4,7 @@ import {useState} from "react";
 import {Button} from "@/components/ui/button";
 import {ShoppingCart} from "lucide-react";
 import { useCart } from "@/hooks/cart/UseCart";
+import { formatCurrency } from "@/lib/format";
 
 interface AdicionarCarrinhoProps {
     livroId: number;
@@ -15,7 +16,7 @@ export default function AdicionarCarrinho({livroId, preco, estoque}: Readonly<Ad
     const [quantidade, setQuantidade] = useState(1);
     const [isAddingToCart, setIsAddingToCart] = useState(false);
     const { addToCart } = useCart();
-    const precoFormatado = preco.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+    const precoFormatado = formatCurrency(preco);
     const esgotado = estoque === 0;
 
     const diminuir = () => setQuantidade((atual) => Math.max(atual - 1, 1));
