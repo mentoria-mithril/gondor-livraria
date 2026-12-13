@@ -1,14 +1,20 @@
 "use client"
-import {
-  Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel,
-  SidebarGroupContent, SidebarMenu, SidebarRail,
-  SidebarHeader,
-  SidebarTrigger,
-  SidebarSeparator,
-  SidebarFooter,
-} from "@/components/ui/sidebar"
+
+import { CartItemCard } from "@/components/cart/CartItemCard"
 import { Button } from "@/components/ui/button"
-import { CartItemCard } from "../cart/CartItemCard"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
 import { useCart } from "@/hooks/cart/UseCart"
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
