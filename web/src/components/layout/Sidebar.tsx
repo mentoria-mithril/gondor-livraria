@@ -19,7 +19,7 @@ import { useCart } from "@/hooks/cart/useCart"
 import { formatCurrency } from "@/lib/format"
 
 export function AppSidebar() {
-  const { items, total, decreaseQuantity, increaseQuantity } = useCart();
+  const { items, total, decreaseQuantity, increaseQuantity, isUpdatingQuantity } = useCart();
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="flex-row items-center justify-between  group-data-[collapsible=icon]:justify-center ">
@@ -45,6 +45,7 @@ export function AppSidebar() {
                 <CartItemCard
                   key={item.id}
                   item={item}
+                  isUpdating={isUpdatingQuantity(item.bookId)}
                   onIncrease={increaseQuantity}
                   onDecrease={decreaseQuantity}
                 />

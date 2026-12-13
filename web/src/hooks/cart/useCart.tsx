@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { SavedCartItem } from "@/types/cart/cartTypes";
 import { addCartItem, getCart, removeCartItem, updateCartItemQuantity } from "@/services/cart/cartService";
@@ -12,6 +12,7 @@ type CartContextValue = {
     addToCart: (bookId: number, quantity?: number) => Promise<void>
     decreaseQuantity: (bookId: number) => Promise<void>
     increaseQuantity: (bookId: number) => Promise<void>
+    isUpdatingQuantity: (bookId: number) => boolean
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
@@ -34,6 +35,8 @@ export function CartProvider({ children }: { children: React.ReactNode }){
 
     const [items, setItems] = useState<SavedCartItem[]>([])
     const total = items.reduce((sum, item) => sum + item.subtotal, 0)
+    const updatingBookIdsRef = useRef(new Set<number>())
+    const [updatingBookIds, setUpdatingBookIds] = useState<ReadonlySet<number>>(new Set())
 
     useEffect(() => {
         runCartAction(async () => {
@@ -57,26 +60,40 @@ export function CartProvider({ children }: { children: React.ReactNode }){
         })
     }
 
+    function setBookUpdating(bookId: number, isUpdating: boolean) {
+        if (isUpdating) updatingBookIdsRef.current.add(bookId)
+        else updatingBookIdsRef.current.delete(bookId)
+        setUpdatingBookIds(new Set(updatingBookIdsRef.current))
+    }
+
     async function changeQuantity(adjustment: 1 | -1, bookId: number) {
+        if (updatingBookIdsRef.current.has(bookId)) return
+
         const item = items.find((i) => i.bookId === bookId)
         if (!item) return
 
         const newQuantity = item.quantity + adjustment
-        await runCartAction(async () => {
-            if (newQuantity > 0) {
-                upsert(await updateCartItemQuantity(item.id, newQuantity))
-                return
-            }
-            await removeCartItem(item.id)
-            setItems((current) => current.filter((i) => i.id !== item.id))
-        })
+        setBookUpdating(bookId, true)
+        try {
+            await runCartAction(async () => {
+                if (newQuantity > 0) {
+                    upsert(await updateCartItemQuantity(item.id, newQuantity))
+                    return
+                }
+                await removeCartItem(item.id)
+                setItems((current) => current.filter((i) => i.id !== item.id))
+            })
+        } finally {
+            setBookUpdating(bookId, false)
+        }
     }
 
     const increaseQuantity = (bookId: number) => changeQuantity(1, bookId)
     const decreaseQuantity = (bookId: number) => changeQuantity(-1, bookId)
+    const isUpdatingQuantity = (bookId: number) => updatingBookIds.has(bookId)
 
     return (
-        <CartContext value={{ items, total, addToCart, decreaseQuantity, increaseQuantity }}>
+        <CartContext value={{ items, total, addToCart, decreaseQuantity, increaseQuantity, isUpdatingQuantity }}>
             {children}
         </CartContext>
     )
