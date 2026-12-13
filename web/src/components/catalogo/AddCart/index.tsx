@@ -13,12 +13,22 @@ interface AdicionarCarrinhoProps {
 
 export default function AdicionarCarrinho({livroId, preco, estoque}: Readonly<AdicionarCarrinhoProps>) {
     const [quantidade, setQuantidade] = useState(1);
+    const [isAddingToCart, setIsAddingToCart] = useState(false);
     const { addToCart } = useCart();
     const precoFormatado = preco.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
     const esgotado = estoque === 0;
 
     const diminuir = () => setQuantidade((atual) => Math.max(atual - 1, 1));
     const aumentar = () => setQuantidade((atual) => Math.min(atual + 1, estoque));
+
+    async function addSelectedQuantityToCart() {
+        setIsAddingToCart(true);
+        try {
+            await addToCart(livroId, quantidade);
+        } finally {
+            setIsAddingToCart(false);
+        }
+    }
 
     return (
         <div className="flex items-center gap-4">
@@ -30,7 +40,7 @@ export default function AdicionarCarrinho({livroId, preco, estoque}: Readonly<Ad
                 <Button onClick={aumentar} disabled={quantidade >= estoque}>+</Button>
             </div>
 
-            <Button className='flex-1' disabled={esgotado} onClick={() => addToCart(livroId, quantidade)}>
+            <Button className='flex-1' disabled={esgotado || isAddingToCart} onClick={addSelectedQuantityToCart}>
                 <ShoppingCart className='h-4 w-4'/>
                 {esgotado ? 'Livro fora de estoque' : 'Adicionar ao Carrinho'}
             </Button>

@@ -37,6 +37,7 @@ export function CartProvider({ children }: { children: React.ReactNode }){
     async function addToCart(bookId: number, quantity: number = 1){
         try {
             upsert(await addCartItem(bookId, quantity))
+            toast.success('Item adicionado ao carrinho!')
         } catch (err) {
             toast.error((err as Error).message)
         }
