@@ -15,7 +15,7 @@ import {
   SidebarSeparator,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { useCart } from "@/hooks/cart/UseCart"
+import { useCart } from "@/hooks/cart/useCart"
 import { formatCurrency } from "@/lib/format"
 
 export function AppSidebar() {
@@ -60,7 +60,7 @@ export function AppSidebar() {
               <span>{formatCurrency(total)}</span>
             </p>
           )}
-          <Button variant="outline" className="flex flex-col gap-2 p-2 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/80 hover:text-sidebar-primary-foreground rounded-full">Fechar pedido</Button>
+          <Button disabled={items.length === 0} variant="outline" className="flex flex-col gap-2 p-2 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/80 hover:text-sidebar-primary-foreground rounded-full">Fechar pedido</Button>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

@@ -3,7 +3,7 @@
 import {useState} from "react";
 import {Button} from "@/components/ui/button";
 import {ShoppingCart} from "lucide-react";
-import { useCart } from "@/hooks/cart/UseCart";
+import { useCart } from "@/hooks/cart/useCart";
 import { formatCurrency } from "@/lib/format";
 
 interface AdicionarCarrinhoProps {

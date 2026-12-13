@@ -1,6 +1,6 @@
 import { AppSidebar } from "@/components/layout/Sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { CartProvider } from "@/hooks/cart/UseCart";
+import { CartProvider } from "@/hooks/cart/useCart";
 
 export default function CatalogoLayout({ children }: { children: React.ReactNode }) {
     return (
