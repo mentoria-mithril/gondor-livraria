@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { SavedCartItem } from "@/types/cart/cartTypes";
 import { addCartItem, getCart, removeCartItem, updateCartItemQuantity } from "@/services/cart/cartService";
+import { ErroDaApi } from "@/services/api";
 
 type CartContextValue = {
     items: SavedCartItem[]
@@ -15,15 +16,30 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null)
 
+function getErrorMessage(err: unknown): string {
+    if (err instanceof ErroDaApi) return err.mensagemParaTela()
+    if (err instanceof Error) return err.message
+    return "Não foi possível atualizar o carrinho."
+}
+
+async function runCartAction(action: () => Promise<void>) {
+    try {
+        await action()
+    } catch (err) {
+        toast.error(getErrorMessage(err))
+    }
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }){
 
     const [items, setItems] = useState<SavedCartItem[]>([])
     const total = items.reduce((sum, item) => sum + item.subtotal, 0)
 
     useEffect(() => {
-        getCart()
-            .then((cart) => setItems(cart.items))
-            .catch((err: Error) => toast.error(err.message))
+        runCartAction(async () => {
+            const cart = await getCart()
+            setItems(cart.items)
+        })
     }, [])
 
     function upsert(saved: SavedCartItem) {
@@ -35,38 +51,33 @@ export function CartProvider({ children }: { children: React.ReactNode }){
     }
 
     async function addToCart(bookId: number, quantity: number = 1){
-        try {
+        await runCartAction(async () => {
             upsert(await addCartItem(bookId, quantity))
             toast.success('Item adicionado ao carrinho!')
-        } catch (err) {
-            toast.error((err as Error).message)
-        }
+        })
     }
+
     async function increaseQuantity(bookId: number){
         const item = items.find((i) => i.bookId === bookId)
         if (!item) return
 
-        try {
+        await runCartAction(async () => {
             upsert(await updateCartItemQuantity(item.id, item.quantity + 1))
-        } catch (err) {
-            toast.error((err as Error).message)
-        }
+        })
     }
 
     async function decreaseQuantity(bookId: number){
         const item = items.find((i) => i.bookId === bookId)
         if (!item) return
 
-        try {
+        await runCartAction(async () => {
             if (item.quantity > 1) {
                 upsert(await updateCartItemQuantity(item.id, item.quantity - 1))
-            } else {
-                await removeCartItem(item.id)
-                setItems((current) => current.filter((i) => i.id !== item.id))
+                return
             }
-        } catch (err) {
-            toast.error((err as Error).message)
-        }
+            await removeCartItem(item.id)
+            setItems((current) => current.filter((i) => i.id !== item.id))
+        })
     }
 
     return (
