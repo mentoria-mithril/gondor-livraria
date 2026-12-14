@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { toast } from "sonner";
 import type { SavedCartItem } from "@/types/cart/cartTypes";
 import { addCartItem, getCart, removeCartItem, updateCartItemQuantity } from "@/services/cart/cartService";
-import { ErroDaApi } from "@/services/api";
+import { ErroDaApi, obterToken } from "@/services/api";
 
 type CartContextValue = {
     items: SavedCartItem[]
@@ -46,6 +46,10 @@ export function CartProvider({ children }: { children: React.ReactNode }){
     const [updatingBookIds, setUpdatingBookIds] = useState<ReadonlySet<number>>(new Set())
 
     const fetchCartItems = useCallback(() => runCartAction(async () => {
+        if(!obterToken()){
+            setItems([])
+            return
+        }
         const cart = await getCart()
         setItems(cart.items)
     }), [])

@@ -5,6 +5,8 @@ import {Button} from "@/components/ui/button";
 import {ShoppingCart} from "lucide-react";
 import { useCart } from "@/hooks/cart/useCart";
 import { formatCurrency } from "@/lib/format";
+import { useRouter } from "next/navigation";
+import { obterToken } from "@/services/api";
 
 interface AdicionarCarrinhoProps {
     livroId: number;
@@ -18,11 +20,17 @@ export default function AdicionarCarrinho({livroId, preco, estoque}: Readonly<Ad
     const { addToCart } = useCart();
     const precoFormatado = formatCurrency(preco);
     const esgotado = estoque === 0;
+    const router = useRouter();
 
     const diminuir = () => setQuantidade((atual) => Math.max(atual - 1, 1));
     const aumentar = () => setQuantidade((atual) => Math.min(atual + 1, estoque));
 
     async function addSelectedQuantityToCart() {
+        if(!obterToken()){
+            router.push('/login');
+            return;
+        }
+
         setIsAddingToCart(true);
         try {
             await addToCart(livroId, quantidade);

@@ -1,18 +1,21 @@
-import { request } from '../api'
+import { obterToken, request } from '../api'
 import { SavedCart, SavedCartItem } from '../../types/cart/cartTypes'
 
-const userHeader = { 'x-user-id': process.env.NEXT_PUBLIC_DEV_USER_ID ?? '' }
+function authHeader(): Record<string, string>{
+    const token = obterToken();
+    return token ? { 'Authorization': `Bearer ${token}` } : {};
+}
 
 export async function getCart(): Promise<SavedCart> {
     return await request<SavedCart>('/carts', {
-        headers: userHeader,
+        headers: authHeader(),
     })
 }
 
 export async function addCartItem(bookId: number, quantity: number): Promise<SavedCartItem> {
     return await request<SavedCartItem>('/carts/items', {
         method: 'POST',
-        headers: userHeader,
+        headers: authHeader(),
         body: JSON.stringify({ bookId, quantity }),
     })
 }
@@ -20,7 +23,7 @@ export async function addCartItem(bookId: number, quantity: number): Promise<Sav
 export async function updateCartItemQuantity(itemId: string, quantity: number): Promise<SavedCartItem> {
     return await request<SavedCartItem>(`/carts/items/${itemId}`, {
         method: 'PATCH',
-        headers: userHeader,
+        headers: authHeader(),
         body: JSON.stringify({ quantity }),
     })
 }
@@ -28,6 +31,6 @@ export async function updateCartItemQuantity(itemId: string, quantity: number): 
 export async function removeCartItem(itemId: string): Promise<void> {
     return await request<void>(`/carts/items/${itemId}`, {
         method: 'DELETE',
-        headers: userHeader,
+        headers: authHeader(),
     })
 }
