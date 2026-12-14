@@ -1,13 +1,12 @@
 import type { Request, Response } from 'express';
 import * as cartService from '../services/cartService.js'
-import { AddItemBody, ItemIdParams, UpdateQuantityBody, UserIdHeader } from '../schemas/cartSchema.js';
+import { AddItemBody, ItemIdParams, UpdateQuantityBody } from '../schemas/cartSchema.js';
 import { ErroDeDominio } from '../errors/ErroDeDominio.js';
 
 
 function requireUserId(req: Request): string {
-    const parsed = UserIdHeader.safeParse(req.header('x-user-id'));
-    if (!parsed.success) throw new ErroDeDominio('Informe um header x-user-id válido.', 401);
-    return parsed.data;
+    if (!req.usuarioId) throw new ErroDeDominio('Faça login para continuar.', 401);
+    return req.usuarioId;
 }
 
 export async function addItem(req: Request, res: Response): Promise<void> {
