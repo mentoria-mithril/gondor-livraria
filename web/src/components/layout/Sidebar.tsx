@@ -1,6 +1,7 @@
 "use client"
 
-import { CartItemCard } from "@/components/cart/CartItemCard"
+import Link from "next/link"
+import CartItemCard from "@/components/cart/CartItemCard"
 import { Button } from "@/components/ui/button"
 import {
   Sidebar,
@@ -56,12 +57,21 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter className="group-data-[collapsible=icon]:hidden">
           {items.length > 0 && (
-            <p className="flex justify-between px-3 text-sm font-semibold">
-              <span>Total</span>
-              <span>{formatCurrency(total)}</span>
-            </p>
+            <>
+              <p className="flex justify-between px-3 text-sm font-semibold">
+                <span>Total</span>
+                <span>{formatCurrency(total)}</span>
+              </p>
+              <Button
+                render={<Link href="/carrinho" />}
+                nativeButton={false}
+                variant="outline"
+                className="flex flex-col gap-2 p-2 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/80 hover:text-sidebar-primary-foreground rounded-full"
+              >
+                Ir para o carrinho
+              </Button>
+            </>
           )}
-          <Button disabled={items.length === 0} variant="outline" className="flex flex-col gap-2 p-2 bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/80 hover:text-sidebar-primary-foreground rounded-full">Fechar pedido</Button>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

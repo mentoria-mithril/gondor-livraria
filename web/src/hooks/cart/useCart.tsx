@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { SavedCartItem } from "@/types/cart/cartTypes";
 import { addCartItem, getCart, removeCartItem, updateCartItemQuantity } from "@/services/cart/cartService";
@@ -9,6 +9,9 @@ import { ErroDaApi } from "@/services/api";
 type CartContextValue = {
     items: SavedCartItem[]
     total: number
+    isLoading: boolean
+    hasLoadFailed: boolean
+    retryLoadCart: () => void
     addToCart: (bookId: number, quantity?: number) => Promise<void>
     decreaseQuantity: (bookId: number) => Promise<void>
     increaseQuantity: (bookId: number) => Promise<void>
@@ -23,27 +26,44 @@ function getErrorMessage(err: unknown): string {
     return "Não foi possível atualizar o carrinho."
 }
 
-async function runCartAction(action: () => Promise<void>) {
+async function runCartAction(action: () => Promise<void>): Promise<boolean> {
     try {
         await action()
+        return true
     } catch (err) {
         toast.error(getErrorMessage(err))
+        return false
     }
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }){
 
     const [items, setItems] = useState<SavedCartItem[]>([])
+    const [isLoading, setIsLoading] = useState(true)
+    const [hasLoadFailed, setHasLoadFailed] = useState(false)
     const total = items.reduce((sum, item) => sum + item.subtotal, 0)
     const updatingBookIdsRef = useRef(new Set<number>())
     const [updatingBookIds, setUpdatingBookIds] = useState<ReadonlySet<number>>(new Set())
 
-    useEffect(() => {
-        runCartAction(async () => {
-            const cart = await getCart()
-            setItems(cart.items)
-        })
+    const fetchCartItems = useCallback(() => runCartAction(async () => {
+        const cart = await getCart()
+        setItems(cart.items)
+    }), [])
+
+    const finishLoadingCart = useCallback((isLoaded: boolean) => {
+        setHasLoadFailed(!isLoaded)
+        setIsLoading(false)
     }, [])
+
+    useEffect(() => {
+        fetchCartItems().then(finishLoadingCart)
+    }, [fetchCartItems, finishLoadingCart])
+
+    function retryLoadCart() {
+        setIsLoading(true)
+        setHasLoadFailed(false)
+        fetchCartItems().then(finishLoadingCart)
+    }
 
     function upsert(saved: SavedCartItem) {
         setItems((current) =>
@@ -93,7 +113,7 @@ export function CartProvider({ children }: { children: React.ReactNode }){
     const isUpdatingQuantity = (bookId: number) => updatingBookIds.has(bookId)
 
     return (
-        <CartContext value={{ items, total, addToCart, decreaseQuantity, increaseQuantity, isUpdatingQuantity }}>
+        <CartContext value={{ items, total, isLoading, hasLoadFailed, retryLoadCart, addToCart, decreaseQuantity, increaseQuantity, isUpdatingQuantity }}>
             {children}
         </CartContext>
     )
