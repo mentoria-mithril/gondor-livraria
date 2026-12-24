@@ -5,6 +5,7 @@ import type { PublicUser } from '../repositories/userRepository.js';
 import {
     findUserForAuthentication,
     criarSessao,
+    apagarSessoesExpiradas,
     buscarSessao,
     apagarSessao,
 } from '../repositories/authRepository.js';
@@ -25,6 +26,7 @@ export type AuthDependencies = {
     criarSessao: typeof criarSessao;
     buscarSessao: typeof buscarSessao;
     apagarSessao: typeof apagarSessao;
+    apagarSessoesExpiradas: typeof apagarSessoesExpiradas;
     agora: () => Date;
 };
 
@@ -34,6 +36,7 @@ const defaultDependencies: AuthDependencies = {
     criarSessao,
     buscarSessao,
     apagarSessao,
+    apagarSessoesExpiradas,
     agora: () => new Date(),
 };
 
@@ -58,8 +61,11 @@ export async function login(
         throw new ErroDeDominio(CREDENCIAIS_INVALIDAS, 401);
     }
 
+    const agora = deps.agora();
+    await deps.apagarSessoesExpiradas(agora);
+
     const token = randomBytes(32).toString('hex');
-    const expiraEm = new Date(deps.agora().getTime() + DIAS_DE_SESSAO * MS_POR_DIA);
+    const expiraEm = new Date(agora.getTime() + DIAS_DE_SESSAO * MS_POR_DIA);
     
     await deps.criarSessao({ token: hashToken(token), usuarioId: usuario.id, expiraEm });
 

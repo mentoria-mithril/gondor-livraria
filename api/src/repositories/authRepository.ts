@@ -25,6 +25,10 @@ export async function criarSessao(data: { token: string; usuarioId: string; expi
     await prisma.sessao.create({ data })
 }
 
+export async function apagarSessoesExpiradas(agora: Date): Promise<void> {
+    await prisma.sessao.deleteMany({ where: { expiraEm: { lte: agora } } })
+}
+
 export async function buscarSessao(token: string): Promise<SessaoSalva | null> {
     return prisma.sessao.findUnique({
         where: { token },
