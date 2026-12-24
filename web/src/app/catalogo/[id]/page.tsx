@@ -33,7 +33,7 @@ export default function LivroDetalhePage() {
     }, [id]);
 
     if (carregando) return (
-        <div className="flex min-h screen items-center justify-center bg-[#F2E9D8]">
+        <div className="flex min-h-screen items-center justify-center bg-[#F2E9D8]">
             <Loader2 className="h-8 w-8 animate-spin text-[#A60321] "/>
         </div>
     );

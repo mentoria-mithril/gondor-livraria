@@ -9,10 +9,10 @@ import { livroRotas } from './livroRotas.js'
 /**
  * Tudo da API vive sob /api. Cada fatia acrescenta o seu router aqui:
  *
- *   rotas.use(userRoutes)       fatia A
- *   rotas.use(livroRotas)       fatia B
- *   rotas.use(carrinhoRotas)    fatia C
- *   rotas.use(pedidoRotas)      fatia D
+ *   saudeRotas               fatia 0 (esqueleto)
+ *   userRoutes, authRoutes   fatia A (conta)
+ *   livroRotas               fatia B (catálogo)
+ *   cartRoutes               fatia C (carrinho)
  */
 export const rotas = Router()
 
